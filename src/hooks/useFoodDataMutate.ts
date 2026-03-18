@@ -1,23 +1,30 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios, { type AxiosPromise } from "axios"
-import type { FoodData } from '../interface/FoodData';
+import axios, { type AxiosPromise } from "axios";
+import type { FoodData } from "../interface/FoodData";
+
+export type FoodInput = {
+  title: string;
+  price: number;
+  image: string;
+};
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const postData = async (data: FoodData): AxiosPromise<any> => {
-    const response = axios.post(API_URL + '/food', data);
-    return response;
-}
+const postData = async (data: FoodInput): AxiosPromise<FoodData> => {
+  return axios.post(`${API_URL}/food`, data);
+};
 
-export function useFoodDataMutate(){
-    const queryClient = useQueryClient();
-    const mutate = useMutation({
-        mutationFn: postData,
-        retry: 2,
-        onSuccess: () => {
-            queryClient.invalidateQueries(['food-data'])
-        }
-    })
+export function useFoodDataMutate() {
+  const queryClient = useQueryClient();
 
-    return mutate;
+  const mutation = useMutation({
+    mutationFn: postData,
+    retry: 2,
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["food-data"] });
+    },
+  });
+
+  return mutation;
 }
